@@ -1,0 +1,228 @@
+// =============================================================================
+// ThikKoro (ঠিককরো) — Prisma 6 Schema for Supabase PostgreSQL
+// =============================================================================
+// Connect Supabase later by filling DATABASE_URL (port 6543, ?pgbouncer=true)
+// and DIRECT_URL (port 5432), then running: npm run db:migrate && npm run db:seed
+// =============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  CUSTOMER
+  TECHNICIAN
+  ADMIN
+}
+
+enum VerificationStatus {
+  UNSUBMITTED
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum JobStatus {
+  OPEN
+  ASSIGNED
+  COMPLETED
+  CANCELLED
+}
+
+enum TransactionType {
+  TOPUP
+  UNLOCK_DEDUCT
+  REFUND
+}
+
+enum PaymentProviderType {
+  MOCK
+  BKASH
+}
+
+enum TransactionStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
+model User {
+  id         String   @id @default(cuid())
+  phone      String   @unique
+  name       String
+  role       UserRole @default(CUSTOMER)
+  area       String?
+  isVerified Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  technicianProfile TechnicianProfile?
+  customerJobs      Job[]              @relation("CustomerJobs")
+  reviewsGiven      Review[]           @relation("CustomerReviews")
+
+  @@index([role, area])
+}
+
+model ServiceCategory {
+  id         String   @id @default(cuid())
+  slug       String   @unique
+  nameEn     String
+  nameBn     String
+  icon       String   @default("wrench")
+  unlockCost Int      @default(30)
+  maxUnlocks Int      @default(3)
+  isActive   Boolean  @default(true)
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  jobs     Job[]
+  services TechnicianService[]
+}
+
+model TechnicianProfile {
+  id                 String             @id @default(cuid())
+  userId             String             @unique
+  bio                String?
+  experienceYears    Int                @default(1)
+  nidNumber          String?
+  nidFrontUrl        String?
+  nidBackUrl         String?
+  selfieUrl          String?
+  skills             String[]           @default([])
+  serviceAreas       String[]           @default([])
+  verificationStatus VerificationStatus @default(UNSUBMITTED)
+  rejectionReason    String?
+  verifiedAt         DateTime?
+  ratingAvg          Float              @default(0)
+  reviewCount        Int                @default(0)
+  completedJobsCount Int                @default(0)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  services     TechnicianService[]
+  wallet       Wallet?
+  unlocks      JobUnlock[]
+  assignedJobs Job[]               @relation("AssignedTechnicianJobs")
+  reviews      Review[]            @relation("TechnicianReviews")
+
+  @@index([verificationStatus])
+  @@index([ratingAvg])
+}
+
+model TechnicianService {
+  id           String   @id @default(cuid())
+  technicianId String
+  categoryId   String
+  title        String
+  baseVisitFee Int
+  description  String
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  technician TechnicianProfile @relation(fields: [technicianId], references: [id], onDelete: Cascade)
+  category   ServiceCategory   @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@index([technicianId, isActive])
+  @@index([categoryId, isActive])
+}
+
+model Job {
+  id                   String    @id @default(cuid())
+  customerId           String
+  categoryId           String
+  assignedTechnicianId String?
+  title                String
+  description          String
+  area                 String
+  exactAddress         String
+  contactPhone         String
+  preferredTime        String?
+  mediaUrls            String[]  @default([])
+  voiceNoteUrl         String?
+  voiceDurationSec     Int?
+  unlockCost           Int
+  maxUnlocks           Int       @default(3)
+  status               JobStatus @default(OPEN)
+  completedAt          DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  customer           User               @relation("CustomerJobs", fields: [customerId], references: [id], onDelete: Cascade)
+  category           ServiceCategory    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  assignedTechnician TechnicianProfile? @relation("AssignedTechnicianJobs", fields: [assignedTechnicianId], references: [id], onDelete: SetNull)
+  unlocks            JobUnlock[]
+  review             Review?
+
+  @@index([status, area, createdAt])
+  @@index([categoryId, status])
+  @@index([customerId, createdAt])
+}
+
+model JobUnlock {
+  id           String   @id @default(cuid())
+  jobId        String
+  technicianId String
+  creditsSpent Int
+  unlockedAt   DateTime @default(now())
+
+  job        Job               @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  technician TechnicianProfile @relation(fields: [technicianId], references: [id], onDelete: Cascade)
+
+  @@unique([jobId, technicianId])
+  @@index([technicianId, unlockedAt])
+}
+
+model Wallet {
+  id           String   @id @default(cuid())
+  technicianId String   @unique
+  balance      Int      @default(0)
+  updatedAt    DateTime @updatedAt
+
+  technician   TechnicianProfile   @relation(fields: [technicianId], references: [id], onDelete: Cascade)
+  transactions CreditTransaction[]
+}
+
+model CreditTransaction {
+  id             String              @id @default(cuid())
+  walletId       String
+  type           TransactionType
+  amount         Int
+  balanceAfter   Int
+  provider       PaymentProviderType @default(MOCK)
+  trxId          String              @unique
+  idempotencyKey String?             @unique
+  status         TransactionStatus   @default(SUCCESS)
+  description    String
+  referenceJobId String?
+  createdAt      DateTime            @default(now())
+
+  wallet Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+
+  @@index([walletId, createdAt])
+  @@index([type, createdAt])
+}
+
+model Review {
+  id           String   @id @default(cuid())
+  jobId        String   @unique
+  customerId   String
+  technicianId String
+  rating       Int
+  comment      String
+  createdAt    DateTime @default(now())
+
+  job        Job               @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  customer   User              @relation("CustomerReviews", fields: [customerId], references: [id], onDelete: Cascade)
+  technician TechnicianProfile @relation("TechnicianReviews", fields: [technicianId], references: [id], onDelete: Cascade)
+
+  @@index([technicianId, createdAt])
+}
