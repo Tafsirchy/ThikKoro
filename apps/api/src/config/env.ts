@@ -17,13 +17,13 @@ const envSchema = z.object({
   STORAGE_PROVIDER: z.enum(['local', 'cloudinary']).default('local'),
 
   DEMO_FIXED_OTP: z.string().regex(/^\d{4,8}$/).default('123456'),
-  DEMO_DATA_FILE: z.string().default('./.data/demo-db.json'),
+  DEMO_DATA_FILE: z.string().default(process.env.VERCEL ? '/tmp/thikkoro-demo-db.json' : './.data/demo-db.json'),
   DEMO_AUTO_SEED: z
     .string()
     .transform((v) => v.toLowerCase() !== 'false')
     .default('true'),
 
-  LOCAL_UPLOAD_DIR: z.string().default('./uploads'),
+  LOCAL_UPLOAD_DIR: z.string().default(process.env.VERCEL ? '/tmp/thikkoro-uploads' : './uploads'),
 
   DATABASE_URL: z.string().optional(),
   DIRECT_URL: z.string().optional(),

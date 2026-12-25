@@ -1,7 +1,12 @@
 import path from 'node:path';
 import cors from 'cors';
 import express from 'express';
-import helmet from 'helmet';
+import helmetModule from 'helmet';
+const helmet = (
+  typeof helmetModule === 'function'
+    ? helmetModule
+    : (helmetModule as unknown as { default: (...args: unknown[]) => express.RequestHandler }).default
+) as (options?: Record<string, unknown>) => express.RequestHandler;
 import { env } from './config/env.js';
 import { errorHandler, notFoundHandler } from './middlewares/error-handler.js';
 import { requestIdMiddleware } from './middlewares/request-id.js';
@@ -68,3 +73,5 @@ export function createApp(): express.Express {
 
   return app;
 }
+
+export default createApp;

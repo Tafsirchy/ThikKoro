@@ -84,7 +84,7 @@
 - [x] Upgrade `/customer` (cute mascot gate, Soft Mint header + status pills, visual cartoon category picker, live photo previews with remove, 3-step job progress bar, visual slot dots, `TechAvatar` unlocked pros, full BN/EN) and `/technicians` (compact above-the-fold toolbar, live keyword search, sort dropdown, direct post-issue conversion CTA in profile modal)
 - [x] Upgrade `/technician` (compact toolbar with `TechAvatar` + balance pill, keyword search + cartoon category chips, uniform rounded-3xl job cards with visual slot dots & masked privacy bar, unlocked call cards, wallet card + ledger, cartoon service catalog CRUD/edit/pause, NID + live selfie/front/back previews, full BN/EN)
 - [x] Upgrade `/admin` (compact Soft Mint toolbar + pill tabs with live pending badge, crisp KPI cards, NID verification queue with `TechAvatar` + doc lightbox + custom reject reason modal, cartoon category pricing + `maxUnlocks` editor, searchable/filterable credit ledger, full BN/EN)
-- [x] Upgrade Dhaka Coverage Map (`DhakaCoverageSection.tsx` + `DhakaAreaMap.tsx`): soft CartoDB Voyager pastel map tiles, interactive area pills ↔ smooth map `flyTo` & marker selection, live per-area technician/job count card, direct post-issue deep link, cute cartoon accents, full BN/EN
+- [x] Upgrade Dhaka Coverage Map (`DhakaCoverageSection.tsx` + `DhakaAreaMap.tsx`): soft pastel-tinted zero-key OSM map tiles, interactive area pills ↔ smooth map `flyTo` & marker selection, live per-area technician/job count card, direct post-issue deep link, cute cartoon accents, full BN/EN
 - [x] Fix Leaflet map z-index overlap over sticky `Navbar` (`relative z-0 isolate` + `z-[60]`)
 - [x] Add `JobPhotoStrip` thumbnails & click-to-zoom lightbox on `/`, `/customer`, `/technician`
 - [x] Add Customer Job Cancel button & confirmation modal (`CANCELLED` status flow)
@@ -93,5 +93,5 @@
 - [x] Add persisted Bangla/English (`BN` ↔ `EN`) locale toggle in Navbar & Hero/Nav
 - [x] Upgrade `multer` 1.x → 2.x (`@types/multer@2`) and re-verify `typecheck`, `test:api` (`7/7`), and `next build`
 - [x] Start live dev servers (API `:5000`, Web `:3001` — port `3000` was already in use)
-- [ ] Live browser walkthrough *(blocked: Chrome remote debugging disabled / `DevToolsActivePort` missing — user can preview directly at `http://localhost:3001` or enable `chrome://inspect/#remote-debugging`)*
-- [ ] Handover: plug in Supabase, bKash, SSL Wireless, Cloudinary credentials in `apps/api/.env` (and wire live bKash/Cloudinary API bodies)
+- [x] Deploy both apps to Vercel Production (`https://thikkoro.vercel.app` & `https://thikkoro-api.vercel.app`) with `NEXT_PUBLIC_API_URL` configured; all routes, assets, and API endpoints verified `200 OK`
+- [ ] Handover: plug in Supabase, bKash, SSL Wireless, Cloudinary credentials in Vercel env vars (and wire live bKash/Cloudinary API bodies)
