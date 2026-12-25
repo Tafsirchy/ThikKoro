@@ -1,0 +1,170 @@
+@import "tailwindcss";
+
+:root {
+  --color-primary: #0D4F4F;        /* Deep Trust Teal */
+  --color-primary-hover: #083333;  /* Midnight Teal */
+  --color-primary-soft: #E6F4F1;   /* Soft Mint Mist */
+
+  --color-accent: #F59E0B;         /* Warm Action Amber */
+  --color-accent-hover: #D97706;   /* Deep Amber */
+  --color-accent-soft: #FEF3C7;    /* Soft Amber Tint */
+
+  --color-bg: #F8FAFC;             /* Clean Slate */
+  --color-surface: #FFFFFF;        /* Pure White */
+  --color-border: #E2E8F0;         /* Subtle Slate Border */
+
+  --color-text-main: #0F172A;      /* Deep Slate */
+  --color-text-muted: #475569;     /* Muted Slate */
+
+  --color-success: #10B981;        /* Emerald */
+  --color-danger: #EF4444;         /* Rose Red */
+}
+
+@theme inline {
+  --color-primary: var(--color-primary);
+  --color-primary-hover: var(--color-primary-hover);
+  --color-primary-soft: var(--color-primary-soft);
+  --color-accent: var(--color-accent);
+  --color-accent-hover: var(--color-accent-hover);
+  --color-accent-soft: var(--color-accent-soft);
+  --color-canvas: var(--color-bg);
+  --color-surface: var(--color-surface);
+  --color-line: var(--color-border);
+  --color-ink: var(--color-text-main);
+  --color-muted: var(--color-text-muted);
+  --color-success: var(--color-success);
+  --color-danger: var(--color-danger);
+  --font-sans: var(--font-hind), var(--font-jakarta), system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-hind), system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text-main);
+  font-family: var(--font-hind), var(--font-jakarta), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Smooth focus rings for accessibility */
+*:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Subtle scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Interactive Mascot Hero Motion (single authored moment, reduced-motion safe) */
+@keyframes mascot-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes mascot-hop {
+  0% {
+    transform: scale(1) translateY(0) rotate(0deg);
+  }
+  30% {
+    transform: scale(1.045, 0.96) translateY(-14px) rotate(-2deg);
+  }
+  60% {
+    transform: scale(0.98, 1.03) translateY(2px) rotate(1.5deg);
+  }
+  100% {
+    transform: scale(1) translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes bubble-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes shadow-breath {
+  0%, 100% {
+    transform: scaleX(1);
+    opacity: 0.22;
+  }
+  50% {
+    transform: scaleX(0.86);
+    opacity: 0.14;
+  }
+}
+
+.animate-mascot-float {
+  animation: mascot-float 4.2s ease-in-out infinite;
+}
+
+.animate-shadow-breath {
+  animation: shadow-breath 4.2s ease-in-out infinite;
+}
+
+.animate-mascot-hop {
+  animation: mascot-hop 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-bubble-pop {
+  animation: bubble-pop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-mascot-float,
+  .animate-shadow-breath,
+  .animate-mascot-hop,
+  .animate-bubble-pop {
+    animation: none !important;
+  }
+}
+
+/* Soft pastel Airbnb-style tint applied only to Leaflet tiles (pins & popups stay crisp) */
+.thikkoro-map .leaflet-tile-pane {
+  filter: saturate(0.45) brightness(1.04) contrast(0.92) hue-rotate(-6deg);
+}
+
+.thikkoro-map .leaflet-control-zoom {
+  border: 1.5px solid rgba(8, 51, 51, 0.14) !important;
+  border-radius: 14px !important;
+  overflow: hidden;
+  box-shadow: 0 6px 16px rgba(8, 51, 51, 0.10) !important;
+}
+
+.thikkoro-map .leaflet-control-zoom a {
+  color: #083333 !important;
+  font-weight: 800 !important;
+  border-color: #e2e8f0 !important;
+}
+
+.thikkoro-map .leaflet-popup-content-wrapper {
+  border: 2px solid #083333 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 10px 22px rgba(8, 51, 51, 0.14) !important;
+}
+
+.thikkoro-map .leaflet-popup-tip {
+  background: #ffffff !important;
+  border: 2px solid #083333 !important;
+}
