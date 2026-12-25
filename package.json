@@ -1,0 +1,29 @@
+{
+  "name": "thikkoro",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ThikKoro (ঠিককরো) — Two-sided freelance marketplace for home & office appliance repair in Bangladesh",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c cyan,amber \"npm run dev -w @thikkoro/api\" \"npm run dev -w @thikkoro/web\"",
+    "dev:api": "npm run dev -w @thikkoro/api",
+    "dev:web": "npm run dev -w @thikkoro/web",
+    "build": "npm run build -w @thikkoro/api && npm run build -w @thikkoro/web",
+    "build:api": "npm run build -w @thikkoro/api",
+    "build:web": "npm run build -w @thikkoro/web",
+    "typecheck": "npm run typecheck -w @thikkoro/api && npm run typecheck -w @thikkoro/web",
+    "test:api": "npm run test -w @thikkoro/api",
+    "db:validate": "npm run db:validate -w @thikkoro/api",
+    "db:generate": "npm run db:generate -w @thikkoro/api",
+    "db:migrate": "npm run db:migrate -w @thikkoro/api",
+    "db:seed": "npm run db:seed -w @thikkoro/api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
